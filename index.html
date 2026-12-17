@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="海洋效率研究所的会务工具《换席》：对比两版名单，单独补印变动的桌牌。在线体验换人、换桌与 A4 对折打印。">
+<meta name="theme-color" content="#123f37">
+<title>换席 · 会议桌牌补印工具｜海洋效率研究所</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#103d35;--lime:#cefa96;--line:#d6dfd8;--muted:#52685f;--paper:#faf9f4}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}
+a{text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+button{border:0;background:none}
+:focus-visible{outline:3px solid #d48624;outline-offset:4px}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(26px,3vw,38px);line-height:1.35;letter-spacing:-.04em}
+.wrap{width:min(1152px,90%);margin:auto}
+header,.brand,nav,.actions,.bar,footer,.social{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{padding:23px 0;font-size:14px}
+.brand{gap:10px;font-weight:750;font-size:19px}
+nav{gap:28px}
+.pill,.solid{display:inline-flex;align-items:center;justify-content:center;border-radius:30px;background:var(--ink);color:white;padding:10px 21px;font-weight:600;gap:12px}
+.pill:hover,.solid:hover{background:#215e51;text-decoration:none}
+.hero{background:var(--ink);color:var(--paper);border-radius:24px;display:grid;grid-template-columns:1fr 1.12fr;align-items:center;overflow:hidden}
+.intro{padding:clamp(34px,5vw,72px) 0 clamp(34px,5vw,72px) clamp(28px,5vw,68px)}
+.kicker{font-size:13px;font-weight:650;letter-spacing:.1em;display:flex;align-items:center;gap:12px}
+.kicker:before{content:"";width:28px;height:2px;background:currentColor}
+.intro .kicker,.light{color:var(--lime)}
+h1{font-size:clamp(36px,4.4vw,63px);line-height:1.24;letter-spacing:-.055em;margin:23px 0}
+.intro p{color:#dfebe5;max-width:25em;text-wrap:pretty}
+.actions{margin-top:32px;font-size:15px}
+.hero .solid{background:var(--lime);color:var(--ink);padding:12px 22px}
+.hero .solid:hover{background:white}
+.art{width:100%;display:block}
+.section{padding:72px 0;border-bottom:1px solid var(--line)}
+.section .kicker{color:#427567;margin-bottom:12px}
+.sub{color:var(--muted);margin-top:12px;font-size:15px}
+.demo{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid var(--line);border-radius:20px;margin-top:28px;overflow:hidden}
+.options,.result{padding:clamp(18px,3vw,38px);min-width:0}
+.options h3{font-size:15px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:1px solid #cddbd2;border-radius:8px;padding:7px 14px;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;text-align:left;margin:18px 0;font-size:15px}
+th,td{border-bottom:1px solid #e3eae4;padding:11px 0}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td:last-child,th:last-child{text-align:right}
+.changed td{color:#16664b;font-weight:680}
+.changed td:last-child span{display:inline-block;background:#e2f9c9;padding:1px 9px;border-radius:20px;font-size:13px}
+.result{background:#e6ede6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px}
+.result h3{font-size:21px}
+#hint{font-size:14px;color:var(--muted);margin:0;text-align:center}
+#preview{width:min(82%,244px)}
+#sheet{width:100%;aspect-ratio:210/297;display:flex;flex-direction:column;justify-content:center;gap:2%;align-items:center;background:white;container-type:inline-size;box-shadow:0 6px 16px #18352b16}
+.tent{width:85.714%;aspect-ratio:180/130;border:1px solid #b6bfbd;font-weight:700}
+.side{height:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;font-size:10.3cqw;line-height:1.2;outline:1px solid;outline-offset:-2cqw}
+.side:first-child{transform:rotate(180deg);border-top:1px dashed #aaa}
+.side small{font-size:3.4cqw;font-weight:500}
+.colors{display:flex;gap:10px}
+.colors button{padding:4px 10px;font-size:13px;border-bottom:2px solid transparent}
+.colors button[aria-pressed=true]{border-color:currentColor;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:32px}
+.steps article{border-top:1px solid #adc0b6;padding-top:18px}
+.steps b{font:500 14px monospace;color:#53736a}
+.steps h3{margin-top:16px}
+.about{display:grid;grid-template-columns:1fr 2fr;gap:35px}
+.social{margin-top:18px;font-size:15px}
+footer{padding:28px 0 38px;font-size:13px;color:var(--muted)}
+@media(max-width:800px){
+  .hero,.demo,.steps,.about{grid-template-columns:1fr}
+  .intro{padding:34px 26px 0}.art{max-width:470px;margin:-6px auto 0}
+  header{gap:12px;padding:16px 0}nav{gap:12px}nav a:not(.pill){display:none}
+  .brand{font-size:16px}.pill{padding:7px 14px}
+  .section{padding:44px 0}.steps,.about{gap:20px}
+  .steps h3{margin-top:4px}.steps article{padding-top:10px}
+  .options{padding-bottom:10px}.actions{gap:16px;margin-top:20px}
+  .tabs button{padding:7px 10px}.social{gap:14px}.intro p{font-size:15px}
+}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body{background:white}
+  .wrap,main,#demo,.demo,.result,#preview{display:contents}
+  header,footer,main>section:not(#demo),#demo>:not(.demo),.options,.result>:not(#preview){display:none}
+  #sheet{width:190mm;height:276mm;gap:6mm;box-shadow:none;aspect-ratio:auto}
+  .tent{width:180mm;height:130mm;break-inside:avoid;border:.25mm solid #aaa}
+  .side{font-size:22mm;outline-offset:-4mm;outline-width:.5mm;gap:2mm}
+  .side small{font-size:7mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <a href="#top" class="brand"><svg width="36" height="28" viewBox="0 0 36 28" aria-hidden="true"><path fill="#13594d" d="M0 25 9 4l9 21zm13-21h14l9 21H22z"/></svg>海洋效率研究所</a>
+  <nav aria-label="主导航"><a href="#demo">在线演示</a><a href="#guide">使用指南</a><a href="#about">关于作者</a><a class="pill" href="https://afdian.com/a/hygraduate">爱发电主页 ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div class="intro">
+    <div class="kicker">换席　/　会务工具 01</div>
+    <h1>名单临时改了？<br><span class="light">只印改动的桌牌。</span></h1>
+    <p>把已印名单和最新名单放在一起比对。换了谁、调了哪一桌，一眼看清，只补印有变动的那几张。</p>
+    <div class="actions"><a class="solid" href="#demo">试试换一位嘉宾 ↓</a><a href="#guide">查看打印指南</a></div>
+  </div>
+  <svg class="art" viewBox="0 0 590 480" role="img" aria-label="示例：02 桌的沈林换为周青，补印周青的对折桌牌">
+    <defs>
+      <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#74a79b" opacity=".4"/></pattern>
+      <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#eceadf"/></linearGradient>
+    </defs>
+    <rect width="535" height="404" x="32" y="40" fill="url(#dots)"/>
+    <g transform="rotate(8 344 125)">
+      <rect x="226" y="68" width="273" height="126" rx="4" fill="#b1c9ba"/>
+      <rect x="236" y="78" width="253" height="106" rx="2" stroke="#4d7469" fill="none"/>
+      <text x="365" y="132" text-anchor="middle" fill="#3d6258" font-size="39" font-weight="600">沈 林</text>
+      <path d="M312 121h105" stroke="#3d6258" stroke-width="3"/>
+    </g>
+    <path d="M208 98Q96 85 103 194l-13-15m13 15 11-18" fill="none" stroke="#cefa96" stroke-width="3" stroke-linecap="round"/>
+    <g transform="rotate(-6 296 270)">
+      <path d="M35 353h457l57 42H113z" fill="#072f2b"/>
+      <path d="M36 354 104 161l71 193H152l-49-151-48 151z" fill="#b0beb0"/>
+      <path d="M104 161h368l71 193H175z" fill="url(#paper)"/>
+      <path d="M124 176h337l62 163H186z" stroke="#1c4058" stroke-width="2" fill="none"/>
+      <g fill="#143962" text-anchor="middle" transform="matrix(1 0 .23 1 -57 0)">
+        <text x="322" y="264" font-weight="700" font-size="71">周 青</text>
+        <text x="322" y="307" font-size="21">嘉宾　·　02 桌</text>
+      </g>
+    </g>
+    <rect x="337" y="368" width="174" height="47" rx="23.5" fill="#cefa96"/>
+    <path d="m356 391 6 6 12-13" stroke="#143f37" fill="none" stroke-width="2.5"/>
+    <text x="386" y="398" fill="#143f37" font-size="18" font-weight="600">只补印 1 张</text>
+  </svg>
+</section>
+<section class="section" id="demo">
+  <div class="kicker">在线演示</div>
+  <h2>换一位嘉宾，或调一个桌号</h2>
+  <p class="sub">点击情景，查看撤下的旧牌和待打印的新牌。这里使用四位虚构参会者，不需要上传真实名单。</p>
+  <noscript>请在浏览器中启用 JavaScript 以切换示例和打印。</noscript>
+  <div class="demo">
+    <div class="options">
+      <h3>现场发生了什么？</h3>
+      <div class="tabs" id="scenes" role="group" aria-label="名单变动情景">
+        <button>换人</button><button>调桌</button><button>换人 + 调桌</button>
+      </div>
+      <table aria-label="两版参会名单对比"><thead><tr><th>已印名单</th><th>最新名单</th><th>处理</th></tr></thead><tbody id="list"></tbody></table>
+      <p id="remove" aria-live="polite"></p>
+      <p class="sub">完整版从 Excel 或 WPS 粘贴名单，每版最多 500 行。只调整名单顺序不补印，同名会提醒核对，并保留原有份数。</p>
+    </div>
+    <div class="result">
+      <h3 id="count" aria-live="polite"></h3>
+      <div id="preview"><div id="sheet"></div></div>
+      <div class="colors" id="looks" role="group" aria-label="桌牌配色"><button>深蓝</button><button>朱红</button><button>墨色</button></div>
+      <button id="printBtn" class="solid">打印示例 / 保存 PDF</button>
+      <p id="hint">上半张倒置，对折后两面都朝上。</p>
+    </div>
+  </div>
+</section>
+<section class="section" id="guide">
+  <div class="kicker">完整版使用指南</div>
+  <h2>从一张表格到一张桌牌</h2>
+  <div class="steps">
+    <article><b>01 / 整理</b><h3>粘贴完整名单</h3><p class="sub">电脑端解压，用 Chrome 或 Edge 打开离线文件。复制姓名、单位或职务、桌号三列，不含表头。只有姓名也可以。不直接读取 xlsx 文件。</p></article>
+    <article><b>02 / 核对</b><h3>决定哪些需要补打</h3><p class="sub">首次打印，原名单留空。补打时，分别粘贴已印版本和最新完整版本。对照撤下清单，检查同名、换桌和职务变化。</p></article>
+    <article><b>03 / 对折</b><h3>一页 A4 最多两张</h3><p class="sub">使用 A4 纵向单面，缩放 100%，关闭页眉页脚。沿外框裁切，沿虚线对折，字面朝外。折后约 180 × 65 毫米，建议先试印一页。</p></article>
+  </div>
+</section>
+<section class="section about" id="about">
+  <div><div class="kicker">创作者与反馈</div><h2>海洋效率研究所</h2></div>
+  <div>
+    <p>我是 haiyang163，关注办公中反复核对、排版和打印的问题。我用 AI 辅助开发了《换席》，让会务人员在名单变化时能直接看到该撤哪张、补哪张。完整版在本地处理名单，不向服务器上传名单。</p>
+    <p class="sub">我的爱发电主页是 hygraduate。欢迎通过站内私信反馈使用问题，请用虚构姓名举例，不要发送真实参会名单。</p>
+    <div class="social"><a class="pill" href="https://afdian.com/a/hygraduate">爱发电 · hygraduate ↗</a><a href="https://github.com/haiyang163">GitHub · haiyang163 ↗</a></div>
+  </div>
+</section>
+</main>
+<footer><span>海洋效率研究所　/　换席 v1.0</span><a href="#top">回到顶部 ↑</a></footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const oldList = ["顾南 · 01","沈林 · 02","陈嘉 · 03","叶澄 · 04"];
+const changes = [
+  {1:"周青 · 02"},
+  {2:"陈嘉 · 05"},
+  {1:"周青 · 02",2:"陈嘉 · 05"}
+];
+function select(group,action){
+  const buttons = Array.from($(group).querySelectorAll("button"));
+  buttons.forEach((btn,i)=>btn.onclick=()=>{
+    buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===btn)));
+    action(i);
+  });
+  buttons[0].click();
+}
+select("scenes",i=>{
+  const change=changes[i];
+  $("list").replaceChildren();
+  $("sheet").replaceChildren();
+  oldList.forEach((old,k)=>{
+    const row=$("list").insertRow();
+    row.insertCell().textContent=old;
+    row.insertCell().textContent=change[k]||old;
+    const status=document.createElement("span");
+    status.textContent=change[k]?"换牌":"保留";
+    row.insertCell().append(status);
+    if(!change[k])return;
+    row.className="changed";
+    const [name,num]=change[k].split(" · ");
+    const tent=document.createElement("div");
+    tent.className="tent";
+    const face=document.createElement("div");
+    face.className="side";
+    const sub=document.createElement("small");
+    sub.textContent=`嘉宾 · ${num} 桌`;
+    face.append(name,sub);
+    tent.append(face,face.cloneNode(true));
+    $("sheet").append(tent);
+  });
+  $("remove").textContent="请撤下："+Object.keys(change).map(k=>oldList[k]+" 桌").join("、");
+  $("count").textContent=`补印 ${Object.keys(change).length} 张，用 1 页 A4`;
+});
+select("looks",i=>{
+  $("sheet").style.color=["#143962","#8e2420","#000"][i];
+  $("sheet").style.fontFamily=i===2?'"Songti SC",SimSun,serif':"inherit";
+});
+$("printBtn").onclick=()=>window.print();
+</script>
+</body>
+</html>
